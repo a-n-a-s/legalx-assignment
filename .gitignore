@@ -1,0 +1,33 @@
+# Environment
+.env
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Generated data (reproducible via pipeline)
+chroma_db/
+data/chroma_db/
+data/output/
+data/knowledge_cards/
+data/audio/
+.pipeline_temp/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+
+docs
+data
+
+cleanup_posco.py
