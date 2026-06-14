@@ -184,7 +184,6 @@ def process_pdf_upload(pdf_bytes, filename):
     time.sleep(0.3)
 
     st.success("POSCO processed successfully! Card, audio, and RAG index ready.")
-    st.rerun()
 
 
 def query_legal_assistant(question):
@@ -289,12 +288,18 @@ def render_home():
     with col_left:
         st.subheader("Upload a Legal Document")
         uploaded = st.file_uploader("Choose a PDF", type=["pdf"], key="pdf_uploader")
-        if uploaded and not st.session_state.processing:
+        if uploaded and uploaded.name != st.session_state.get("last_uploaded") and not st.session_state.processing:
             st.session_state.processing = True
+            st.session_state.last_uploaded = uploaded.name
             with st.status("Processing document...", expanded=True) as status:
-                process_pdf_upload(uploaded.getvalue(), uploaded.name)
-                status.update(label="POSCO ready!", state="complete", expanded=False)
+                try:
+                    process_pdf_upload(uploaded.getvalue(), uploaded.name)
+                    status.update(label="POSCO ready!", state="complete", expanded=False)
+                except Exception as e:
+                    st.error(f"Processing failed: {e}")
+                    status.update(label="Failed", state="error", expanded=False)
             st.session_state.processing = False
+            st.rerun()
 
     with col_right:
         posco_card = load_card("posco")
@@ -325,11 +330,22 @@ def render_detail(act_name):
     with col2:
         audio_path = AUDIO_DIR / f"{act_name}.mp3"
         if audio_path.exists():
-            st.subheader("🔊 Audio Summary")
-            with open(audio_path, "rb") as f:
-                st.audio(f.read(), format="audio/mp3")
+            with st.container(border=True):
+                st.markdown("**🔊 Audio Summary**")
+                with open(audio_path, "rb") as f:
+                    audio_bytes = f.read()
+                st.audio(audio_bytes, format="audio/mp3")
+                st.download_button(
+                    label="📥 Download MP3",
+                    data=audio_bytes,
+                    file_name=f"{act_name}.mp3",
+                    mime="audio/mpeg",
+                    use_container_width=True,
+                )
         else:
-            st.info("No audio available")
+            with st.container(border=True):
+                st.markdown("**🔊 Audio Summary**")
+                st.info("No audio available")
 
     with col1:
         st.divider()
